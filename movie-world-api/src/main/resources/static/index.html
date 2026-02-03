@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MovieWorld</title>
+    <style>
+      :root { color-scheme: light; }
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; }
+      h1 { margin: 0 0 8px; }
+      .muted { color: #555; margin: 0 0 16px; }
+      .row { display: flex; gap: 12px; align-items: center; margin: 16px 0; }
+      button { padding: 8px 12px; border: 1px solid #ccc; background: #f7f7f7; border-radius: 8px; cursor: pointer; }
+      button:hover { background: #eee; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border-bottom: 1px solid #eee; padding: 10px 8px; text-align: left; }
+      th { background: #fafafa; position: sticky; top: 0; }
+      code { background: #f4f4f4; padding: 2px 6px; border-radius: 6px; }
+      .error { color: #b00020; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>MovieWorld</h1>
+    <p class="muted">
+      Data loaded from <code>data.sql</code>. API: <code>/api/movies</code>.
+    </p>
+
+    <div class="row">
+      <button id="reload">Reload</button>
+      <span id="status" class="muted"></span>
+    </div>
+
+    <div id="error" class="error"></div>
+
+    <table aria-label="Movies">
+      <thead>
+        <tr>
+          <th style="width: 80px;">ID</th>
+          <th>Title</th>
+          <th style="width: 140px;">Release year</th>
+          <th style="width: 120px;">Rating</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <script>
+      const rows = document.getElementById('rows');
+      const statusEl = document.getElementById('status');
+      const errorEl = document.getElementById('error');
+      const btn = document.getElementById('reload');
+
+      function setStatus(text) { statusEl.textContent = text || ''; }
+      function setError(text) { errorEl.textContent = text || ''; }
+
+      function render(movies) {
+        rows.innerHTML = '';
+        for (const m of movies) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${m.id ?? ''}</td>
+            <td>${escapeHtml(m.title ?? '')}</td>
+            <td>${m.releaseYear ?? ''}</td>
+            <td>${m.rating ?? ''}</td>
+          `;
+          rows.appendChild(tr);
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#039;');
+      }
+
+      async function load() {
+        setError('');
+        setStatus('Loading…');
+        try {
+          const res = await fetch('/api/movies', { headers: { 'Accept': 'application/json' } });
+          if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+          const data = await res.json();
+          // handle Spring ResponseEntity<List<Movie>> vs wrapped objects
+          const movies = Array.isArray(data) ? data : (data.value ?? data);
+          render(movies);
+          setStatus(`Loaded ${movies.length} movies.`);
+        } catch (e) {
+          setStatus('');
+          setError(`Failed to load /api/movies\n\n${e}`);
+        }
+      }
+
+      btn.addEventListener('click', load);
+      load();
+    </script>
+  </body>
+</html>
+
