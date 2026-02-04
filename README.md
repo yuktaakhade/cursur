@@ -1,12 +1,20 @@
-# MovieWorld
+# Movie World
 
-MovieWorld is a Spring Boot REST API for managing a movie catalog.
+A Java Spring Boot REST API for CRUD operations on movies.
 
-## Project structure
+## Project Structure
 
-- **movie-world-api/** – Spring Boot application (Java 17, Maven)
-  - REST API for movies (CRUD)
-  - Optional MySQL or in-memory HSQLDB (local profile)
-  - Docker support and security scan scripts
+| Path              | Description                    |
+|-------------------|--------------------------------|
+| `movie-world-api/`| Spring Boot API application    |
 
-See [movie-world-api/README.md](movie-world-api/README.md) for setup, running locally, and Docker.
+## Quick Start
+
+See [movie-world-api/README.md](movie-world-api/README.md) for setup and run instructions.
+
+## Tech Stack
+
+- Java 17
+- Spring Boot 3.2
+- Spring Data JPA
+- MySQL / HSQLDB (local profile)
