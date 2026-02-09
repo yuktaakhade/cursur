@@ -57,7 +57,7 @@ jobs:
       - name: Build Docker image
         uses: docker/build-push-action@v5
         with:
-          context: .
+          context: ./movie-world-api
           push: false
           load: true
           tags: movie-world-api:${{ github.sha }}
